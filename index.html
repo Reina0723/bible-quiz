@@ -88,7 +88,7 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
      <select id="optTime"><option value="10">10초</option><option value="20" selected>20초</option><option value="30">30초</option><option value="60">60초</option></select>
     </label>
     <label class="chk"><input type="checkbox" id="optShuffle"> 문제 순서 섞기</label>
-    <label class="chk"><input type="checkbox" id="optShuffleA"> 보기 순서 섞기</label>
+    <label class="chk"><input type="checkbox" id="optShuffleA" checked> 보기 순서 섞기</label>
     <label class="chk"><input type="checkbox" id="optSound" checked> 효과음</label>
    </div>
    <div class="row">
@@ -228,44 +228,56 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
  </div>
 </section>
 
-<!-- ============ HOST SCOREBOARD ============ -->
+<!-- ============ HOST SCOREBOARD / PODIUM ============ -->
 <style>
-#board h1{font-size:clamp(34px,5vw,60px);background:#fff;color:#1b2433;padding:10px 40px;border-radius:12px;margin:24px auto 26px;width:max-content;max-width:94vw}
-.blist{width:min(900px,94vw);margin:0 auto;position:relative}
-.brow{display:flex;align-items:center;gap:16px;background:#fff;color:#1b2433;border-radius:10px;padding:14px 22px;margin-bottom:12px;font-weight:900;font-size:clamp(20px,2.6vw,32px);transition:transform .9s cubic-bezier(.2,.9,.3,1)}
+[hidden]{display:none!important}
+#board{overflow:hidden;position:relative}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,3vw,32px);position:relative;z-index:6}
+.bhead h1{font-size:clamp(28px,4vw,52px);background:#fff;color:#1b2433;padding:6px 26px;border-radius:12px}
+.stage{flex:none;height:calc(100vh - 128px);height:calc(100dvh - 128px);display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,44px);padding:0 16px;min-height:0}
+.scol{width:clamp(96px,19vw,230px);height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:clamp(110px,15vw,180px)}
+.sbar{position:relative;width:100%;height:0;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;padding:12px 6px 0;color:#fff;box-shadow:inset 0 -10px 0 rgba(0,0,0,.15),inset 0 6px 0 rgba(255,255,255,.25);transition:height 1.4s cubic-bezier(.2,.9,.3,1)}
+.sbar .rk{font-family:"Black Han Sans";font-size:clamp(30px,4.4vw,60px);line-height:1}
+.sbar .nm{font-weight:900;font-size:clamp(15px,1.9vw,24px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.sbar small{font-weight:700;font-size:clamp(12px,1.3vw,16px);text-align:center;line-height:1.35;opacity:.95}
+.sbar .gain{display:inline-block;background:rgba(0,0,0,.25);border-radius:6px;padding:0 6px;margin-top:2px}
+.r1 .sbar{background:linear-gradient(#f9d35c,#c98f0f);color:#3b2a03}
+.r2 .sbar{background:linear-gradient(#e6ecf3,#98a6b8);color:#1b2433}
+.r3 .sbar{background:linear-gradient(#eaa974,#a8612b);color:#2b1404}
+.r4 .sbar{background:linear-gradient(#5aa2f0,#1d5fae)}
+.ava{position:absolute;bottom:100%;left:50%;width:clamp(78px,11vw,140px);transform:translateX(-50%);margin-bottom:-4px;z-index:2}
+.ava svg{display:block;width:100%;height:auto;overflow:visible}
+.crown{position:absolute;left:50%;top:-34%;width:56%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.ava.go .avsvg{animation:dance .42s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:view-box}
+.ava.go .al{animation:waveL .21s ease-in-out infinite alternate;transform-origin:22px 62px;transform-box:view-box}
+.ava.go .ar{animation:waveR .21s ease-in-out infinite alternate;transform-origin:78px 62px;transform-box:view-box}
+.ava.go .crown{animation:bob .42s ease-in-out infinite alternate}
+.ava.hop .avsvg{animation:hop .5s ease-out 1}
+@keyframes dance{0%{transform:translateY(0) rotate(-10deg)}50%{transform:translateY(-16px) rotate(0) scaleY(1.05)}100%{transform:translateY(0) rotate(10deg)}}
+@keyframes waveL{from{transform:rotate(0)}to{transform:rotate(45deg)}}
+@keyframes waveR{from{transform:rotate(0)}to{transform:rotate(-45deg)}}
+@keyframes bob{from{transform:translate(-50%,0) rotate(-8deg)}to{transform:translate(-50%,-14px) rotate(8deg)}}
+@keyframes hop{30%{transform:translateY(-12px)}}
+.floor{height:14px;background:rgba(255,255,255,.12);margin:0 4vw}
+.blist{width:min(900px,94vw);margin:0 auto 24px;overflow:auto;flex:1}
+.brow{display:flex;align-items:center;gap:14px;background:#fff;color:#1b2433;border-radius:10px;padding:8px 18px;margin-bottom:10px;font-weight:900;font-size:clamp(18px,2.2vw,28px)}
+.brow svg{width:44px;height:auto;flex:none}
 .brow .rk{width:1.6em;color:#7a879b}
 .brow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.brow .gain{font-size:.6em;color:var(--c3)}
-.brow:first-child{background:var(--gold)}
+.brow small{font-size:.6em;color:#5b6b82;margin-right:8px}
+.names .nm{display:flex;align-items:center;gap:6px}
+.names .nm svg{width:34px;height:auto}
 </style>
 <section id="board" class="scr">
- <h1>순위</h1>
- <div class="blist" id="bList"></div>
- <div style="text-align:center;margin:10px 0 30px"><button class="pri" id="boardNext" style="min-height:56px;font-size:20px">다음 문제</button></div>
-</section>
-
-<!-- ============ HOST PODIUM ============ -->
-<style>
-#podium{overflow:hidden}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
-.pod{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,24px);height:56vh;margin-top:auto}
-.pcol{width:clamp(100px,22vw,260px);display:flex;flex-direction:column;align-items:center}
-.pname{font-weight:900;font-size:clamp(18px,2.6vw,34px);text-align:center;margin-bottom:8px;opacity:0;animation:pop .5s both;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pblock{width:100%;border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:16px;font-family:"Black Han Sans";font-size:clamp(40px,6vw,90px);transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.9,.3,1) both}
-.pblock small{font:700 clamp(14px,1.6vw,20px) "Noto Sans KR"}
-@keyframes grow{from{transform:scaleY(0)}}
-.p1 .pblock{height:100%;background:linear-gradient(#f7cc54,#c98f0f);color:#3b2a03}
-.p2 .pblock{height:72%;background:linear-gradient(#dfe6ef,#98a6b8);color:#1b2433}
-.p3 .pblock{height:52%;background:linear-gradient(#e2a26e,#a8612b);color:#2b1404}
-.pcol{height:100%;justify-content:flex-end}
-</style>
-<section id="podium" class="scr">
  <canvas id="confetti"></canvas>
- <div class="row" style="justify-content:space-between;padding:18px 24px;position:relative;z-index:6">
-  <h2 style="font-size:clamp(26px,3.4vw,44px)">최종 결과</h2>
-  <div class="row"><button class="ghost" id="fullRank">전체 순위</button><button class="pri" id="againBtn">새 퀴즈</button></div>
+ <div class="bhead">
+  <h1 id="bTitle">순위</h1>
+  <div class="row"><button class="ghost" id="fullRank" hidden>전체 순위</button><button class="ghost" id="againBtn" hidden>새 퀴즈</button><button class="pri" id="boardNext" style="min-height:56px;font-size:20px">다음 문제</button></div>
  </div>
- <div class="pod" id="pod"></div>
+ <div class="stage" id="stage"></div>
+ <div class="floor" id="floor"></div>
+ <div class="blist" id="bList" hidden></div>
 </section>
 
 <!-- ============ PLAYER ============ -->
@@ -287,6 +299,7 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
 .res.good{background:#1f7a0a}.res.bad{background:#a51a30}
 .spin{width:56px;height:56px;border:6px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.pav{width:120px}.pav svg{width:100%;height:auto;overflow:visible}.pav.win svg{animation:dance .42s ease-in-out infinite alternate;transform-origin:50% 100%}
 .pfoot{display:flex;justify-content:space-between;padding:12px 16px;background:#fff;color:#1b2433;font-weight:900}
 </style>
 <section id="pJoin" class="scr center pl">
@@ -312,14 +325,7 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
 {
 /* ---------------- 기본 문제집 ---------------- */
 const DEFAULT_SETS=[
-{name:"11월 · 룻기 2:8-17 「관찰, 관심, 관계」",text:`Q: 11월 순모임 교재의 본문은?
-* 룻기 2:8-17
-- 룻기 1:15-22
-- 룻기 3:1-13
-- 룻기 4:1-10
-해설: 11월 교재 [본문] 룻기 2:8-17
-
-Q: 보아스가 룻에게 처음 건넨 부름말은?
+{name:"11월 · 룻기 2:8-17 「관찰, 관심, 관계」",text:`Q: 보아스가 룻에게 처음 건넨 부름말은?
 * 내 딸아
 - 모압 여인아
 - 젊은 여자여
@@ -339,6 +345,13 @@ Q: 보아스가 소년들에게 룻을 위해 명령한 것은?
 - 룻을 집까지 데려다주라
 - 룻을 성문으로 데려오라
 해설: 룻 2:9. 홀로 된 이방 여인이 들판에서 당할 수 있는 위험에서 지켜 주겠다는 뜻입니다.
+
+Q: 룻이 보아스의 밭에 이른 것을 본문은 어떻게 표현하나요?
+* 우연히
+- 꿈에 인도받아
+- 나오미가 보내서
+- 천사의 말을 듣고
+해설: 룻 2:3 "우연히"(미크레). 그 우연 뒤에 숨어 계신 하나님의 손길이 있습니다.
 
 Q: 룻은 보아스 앞에서 자신을 무엇이라고 했나요?
 * 이방 여인
@@ -367,6 +380,13 @@ Q: 보아스는 룻이 여호와의 무엇 아래 보호를 받으러 왔다고 
 - 장막
 - 손
 해설: 룻 2:12 "네가 그의 날개 아래에 보호를 받으러 왔으니"
+
+Q: 다음 중 야곱의 아들이 아닌 사람은?
+* 에브라임
+- 르우벤
+- 유다
+- 요셉
+해설: 에브라임은 요셉의 아들, 곧 야곱의 손자입니다(창 41:52; 48:5).
 
 Q: 2:12의 "날개"와 3:9의 "옷자락"은 같은 히브리어 단어입니다. 무엇일까요?
 * 카나프
@@ -401,12 +421,33 @@ Q: 룻이 하루 동안 주운 보리는 얼마쯤이었나요?
 - 세 스아쯤
 해설: 룻 2:17. 약 22리터, 두 여인이 여러 날 먹을 수 있는 양입니다.
 
+Q: 가까운 친척이 판 땅을 되찾아 주고 끊어질 집안의 이름을 잇는 "기업 무를 자"를 히브리어로?
+* 고엘
+- 헤세드
+- 하일
+- 미크레
+해설: 룻 2:20; 레 25:25. 우리를 값 주고 사신 예수 그리스도를 미리 보여 줍니다.
+
+Q: "베들레헴"이라는 이름의 뜻은?
+* 떡집
+- 평화의 성
+- 왕의 성
+- 샘물의 집
+해설: 떡집 베들레헴에 흉년이 들었다가(1:1), 훗날 그곳에서 생명의 떡 예수님이 나셨습니다.
+
 Q: 교재 2번 나눔: "나는 ___의 떡이니 내게 오는 자는 결코 주리지 아니할 터이요"
 * 생명
 - 하늘
 - 은혜
 - 진리
-해설: 요 6:35. "떡집"이라는 뜻의 베들레헴에서 생명의 떡 예수님이 나셨습니다.
+해설: 요 6:35
+
+Q: 예수님이 보리떡 다섯 개와 물고기 두 마리로 먹이신 남자의 수는?
+* 약 오천 명
+- 약 사천 명
+- 약 삼천 명
+- 약 칠천 명
+해설: 요 6:9-10. 모두 배불리 먹고 남은 조각이 열두 바구니에 찼습니다.
 
 Q: 11월 교재에서 보아스의 눈길이 나아간 순서는?
 * 관찰 → 관심 → 관계
@@ -421,26 +462,12 @@ Q: 11월 교재 찬송 419장의 제목은?
 - 내 주를 가까이 하게 함은
 - 나 같은 죄인 살리신
 해설: 룻 2:12의 "날개 아래 보호"를 그대로 담은 찬송입니다.`},
-{name:"12월 · 룻기 4:11-22 「저녁이 되고 아침이 되니」",text:`Q: 성문의 백성과 장로들은 룻이 누구와 같게 되기를 축복했나요?
-* 라헬과 레아
-- 사라와 리브가
-- 미리암과 드보라
-- 한나와 브닌나
-해설: 룻 4:11 "이스라엘의 집을 세운 라헬과 레아 두 사람과 같게 하시고"
-
-Q: 성문에서 "우리가 ___이 되나니"라고 고백했나요?
-* 증인
-- 보증인
-- 친족
-- 재판관
-해설: 룻 4:11. 덕담이 아니라 공식적인 법적 확인입니다. 교재 3번 "이제 우리가 이 이야기의 증인이 되어야 합니다"
-
-Q: 당시 "성문"은 오늘날의 어떤 곳에 해당하나요?
-* 법정
-- 시장
-- 성전
-- 학교
-해설: 재판, 계약, 공적인 증언이 모두 성문에서 이루어졌습니다(신 21:19; 25:7).
+{name:"12월 · 룻기 4:11-22 「저녁이 되고 아침이 되니」",text:`Q: 보아스는 성문에서 성읍 장로 몇 명을 불러 앉혔나요?
+* 열 명
+- 일곱 명
+- 열두 명
+- 세 명
+해설: 룻 4:2 "보아스가 그 성읍 장로 열 명을 청하여"
 
 Q: 기업 무르기를 거절한 더 가까운 친척을 성경은 뭐라고 부르나요?
 * 아무개
@@ -449,6 +476,34 @@ Q: 기업 무르기를 거절한 더 가까운 친척을 성경은 뭐라고 부
 - 나그네
 해설: 룻 4:1. 히브리어 "펠로니 알모니". 손해를 피한 사람은 이름이 남지 않았고, 손해를 택한 보아스는 족보에 이름이 남았습니다.
 
+Q: 당시 "성문"은 오늘날의 어떤 곳에 해당하나요?
+* 법정
+- 시장
+- 성전
+- 학교
+해설: 재판, 계약, 공적인 증언이 모두 성문에서 이루어졌습니다(신 21:19; 25:7).
+
+Q: 성문에서 "우리가 ___이 되나니"라고 고백했나요?
+* 증인
+- 보증인
+- 친족
+- 재판관
+해설: 룻 4:11. 덕담이 아니라 공식적인 법적 확인입니다. 교재 3번 "이제 우리가 이 이야기의 증인이 되어야 합니다"
+
+Q: 성문의 백성과 장로들은 룻이 누구와 같게 되기를 축복했나요?
+* 라헬과 레아
+- 사라와 리브가
+- 미리암과 드보라
+- 한나와 브닌나
+해설: 룻 4:11 "이스라엘의 집을 세운 라헬과 레아 두 사람과 같게 하시고"
+
+Q: 라헬이 묻힌 곳은 어디인가요?
+* 에브랏 곧 베들레헴 길
+- 헤브론 막벨라 굴
+- 벧엘
+- 세겜
+해설: 창 35:19. 그래서 베들레헴 사람들에게 라헬은 고향의 어머니 같은 이름이었습니다.
+
 Q: "네 집이 다말이 유다에게 낳아 준 ___의 집과 같게" (4:12)
 * 베레스
 - 세라
@@ -456,12 +511,26 @@ Q: "네 집이 다말이 유다에게 낳아 준 ___의 집과 같게" (4:12)
 - 헤스론
 해설: 룻 4:12. 베레스도 끊어질 뻔한 집안에서 태어난, 죽은 자의 이름을 잇는 아이였습니다.
 
+Q: 다말이 유다에게서 낳은 쌍둥이 형제는?
+* 베레스와 세라
+- 엘과 오난
+- 에서와 야곱
+- 셀라와 헤스론
+해설: 창 38:29-30; 마 1:3
+
 Q: 보아스는 "유력한 자", 룻은 "현숙한 여자". 두 표현에 공통으로 쓰인 히브리어는?
 * 하일
 - 헤세드
 - 카나프
 - 고엘
 해설: 룻 2:1; 3:11; 4:11. 하일은 힘, 능력, 덕, 부를 뜻합니다.
+
+Q: 다음 중 예수님의 열두 제자가 아닌 사람은?
+* 바울
+- 베드로
+- 안드레
+- 도마
+해설: 바울은 부활하신 예수님을 다메섹 길에서 만나 사도가 되었습니다(행 9장). 열두 제자에는 들지 않습니다.
 
 Q: 룻기에서 하나님이 "직접" 하셨다고 기록된 두 가지 일은?
 * 양식을 주심, 임신하게 하심
@@ -476,6 +545,13 @@ Q: 교재 2번의 "헤세드"는 어떤 사랑인가요?
 - 부모가 자녀에게 주는 사랑
 - 친구 사이의 우정
 해설: 우리말 성경은 "인애", "선대", "은혜"로 옮깁니다(1:8; 2:20; 3:10).
+
+Q: "여호와께서 오늘 네게 ___가 없게 하지 아니하셨도다" (4:14)
+* 기업 무를 자
+- 아들
+- 양식
+- 장로
+해설: 룻 4:14. 여기서 "기업 무를 자"는 갓 태어난 오벳을 가리킵니다.
 
 Q: 여인들은 아기 오벳을 나오미의 "생명의 ___"라고 불렀나요?
 * 회복자
@@ -498,6 +574,13 @@ Q: 아기 오벳의 이름을 지어 준 사람은?
 - 성문의 장로들
 해설: 룻 4:17 "그의 이웃 여인들이 그에게 이름을 지어 주되"
 
+Q: "오벳"이라는 이름의 뜻은?
+* 섬기는 자
+- 기뻐하는 자
+- 강한 자
+- 위로하는 자
+해설: 나오미를 섬기고 하나님을 섬기는 다윗 집안의 시작이 됩니다.
+
 Q: 오벳은 누구의 할아버지인가요?
 * 다윗
 - 사울
@@ -511,6 +594,13 @@ Q: "나오미"와 "마라"의 뜻으로 알맞은 것은?
 - 평안 / 슬픔
 - 빛 / 어둠
 해설: 룻 1:20. 출애굽기의 마라에서도 하나님은 쓴 물을 단 물로 바꾸셨습니다(출 15:23-25).
+
+Q: 동방박사들이 아기 예수께 드린 예물이 아닌 것은?
+* 은
+- 황금
+- 유향
+- 몰약
+해설: 마 2:11 "보배합을 열어 황금과 유향과 몰약을 예물로 드리니라"
 
 Q: 다말, 라합, 룻이 함께 나오는 족보는 어디에 있나요?
 * 마태복음 1장
@@ -556,6 +646,15 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
 $('#homeShapes').innerHTML=SHAPES.map((s,i)=>`<i style="background:${COLORS[i]}">${s}</i>`).join('');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const AV_COLORS=['#ff6b6b','#4dabf7','#ffd43b','#51cf66','#cc5de8','#ff922b','#20c997','#f06595','#94d82d','#748ffc'];
+function hashStr(s){let h=2166136261;for(const ch of String(s)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function avatar(name){
+ const h=hashStr(name),c=AV_COLORS[h%AV_COLORS.length],k=(h>>>5)%4,acc=(h>>>9)%3;
+ const ears=['',`<path d="M24 36 28 6 46 26Z" fill="${c}"/><path d="M76 36 72 6 54 26Z" fill="${c}"/>`,`<ellipse cx="36" cy="16" rx="7" ry="17" fill="${c}"/><ellipse cx="64" cy="16" rx="7" ry="17" fill="${c}"/>`,`<line x1="50" y1="24" x2="50" y2="7" stroke="${c}" stroke-width="4"/><circle cx="50" cy="7" r="6" fill="#ffd43b"/>`][k];
+ const hat=['','<path d="M32 28 Q50 2 68 28Z" fill="#1b2433"/><rect x="27" y="25" width="46" height="6" rx="3" fill="#1b2433"/>','<path d="M30 30 h40 v6 h-40z" fill="#e21b3c"/>'][acc];
+ return `<svg viewBox="0 0 100 112" class="avsvg" aria-hidden="true"><ellipse cx="50" cy="108" rx="28" ry="4" fill="rgba(0,0,0,.28)"/>${ears}<path class="arm al" d="M22 62 Q8 58 6 44" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><path class="arm ar" d="M78 62 Q92 58 94 44" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="102" rx="9" ry="6" fill="${c}"/><ellipse cx="62" cy="102" rx="9" ry="6" fill="${c}"/><rect x="18" y="22" width="64" height="80" rx="${k===3?16:30}" fill="${c}"/><ellipse cx="50" cy="76" rx="20" ry="16" fill="#fff" opacity=".35"/><ellipse cx="34" cy="36" rx="6" ry="9" fill="#fff" opacity=".3"/>${hat}<circle cx="39" cy="52" r="8" fill="#fff"/><circle cx="61" cy="52" r="8" fill="#fff"/><circle cx="40.5" cy="53" r="4" fill="#1b2433"/><circle cx="62.5" cy="53" r="4" fill="#1b2433"/><circle cx="30" cy="63" r="4" fill="#ff8fa3" opacity=".7"/><circle cx="70" cy="63" r="4" fill="#ff8fa3" opacity=".7"/><path d="M42 65 Q50 73 58 65" stroke="#1b2433" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+const CROWN='<svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 36 L8 10 L20 24 L30 4 L40 24 L52 10 L56 36Z" fill="#ffd43b" stroke="#c98f0f" stroke-width="2"/><circle cx="30" cy="4" r="4" fill="#e21b3c"/><circle cx="8" cy="10" r="3" fill="#1368ce"/><circle cx="52" cy="10" r="3" fill="#26890c"/></svg>';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* 문제 형식 해석 */
@@ -582,8 +681,8 @@ function parseQuiz(text){
  });
  return {qs,errs};
 }
-function getSets(){return store.get('bq-sets-v2',null)||DEFAULT_SETS.map(s=>({...s}))}
-function saveSets(s){store.set('bq-sets-v2',s)}
+function getSets(){return store.get('bq-sets-v3',null)||DEFAULT_SETS.map(s=>({...s}))}
+function saveSets(s){store.set('bq-sets-v3',s)}
 
 /* 효과음 */
 let AC=null,soundOn=true,lobbyLoop=null;
@@ -591,7 +690,7 @@ function tone(f,d=.18,type='triangle',v=.12,w=0){if(!soundOn)return;try{AC=AC||n
 const chord=(fs,d=.5,w=0)=>fs.forEach(f=>tone(f,d,'triangle',.09,w));
 function startLobbyMusic(){stopLobbyMusic();const n=[262,330,392,523,392,330,294,349,440,587,440,349];let i=0;lobbyLoop=setInterval(()=>{tone(n[i%n.length],.22,'triangle',.05);if(i%4===0)tone(n[i%n.length]/2,.4,'sine',.05);i++},260)}
 function stopLobbyMusic(){clearInterval(lobbyLoop);lobbyLoop=null}
-const fanfare=()=>[[523,0],[659,.15],[784,.3],[1047,.5]].forEach(([f,w])=>chord([f,f*1.25],.6,w));
+const fanfare=()=>{[[392,0,.16],[523,.17,.16],[659,.34,.16],[784,.51,.34],[659,.9,.14],[784,1.05,.6]].forEach(([f,w,d])=>{tone(f,d+.08,'square',.045,w);tone(f*2,d,'triangle',.04,w)});chord([523,659,784,1047],1.6,1.7);tone(262,1.6,'sawtooth',.03,1.7)};
 
 /* ================= 인도자(HOST) ================= */
 const H={peer:null,pin:'',players:new Map(),qs:[],qi:-1,phase:'idle',T:20,qStart:0,tick:null,setName:''};
@@ -612,7 +711,7 @@ $('#makeRoom').onclick=()=>{
  if(!qs.length){$('#setupErr').textContent='문제가 없습니다.';return}
  $('#setupErr').textContent='';
  if($('#optShuffle').checked)qs=shuffle(qs);
- if($('#optShuffleA').checked)qs=qs.map(q=>{const idx=shuffle(q.a.map((_,i)=>i));return{...q,a:idx.map(i=>q.a[i]),c:idx.indexOf(q.c)}});
+ if($('#optShuffleA').checked)qs=qs.map(q=>{if(q.a.length<3)return q;const idx=shuffle(q.a.map((_,i)=>i));return{...q,a:idx.map(i=>q.a[i]),c:idx.indexOf(q.c)}});
  H.qs=qs;H.T=+$('#optTime').value;H.setName=name;soundOn=$('#optSound').checked;
  openRoom();
 };
@@ -635,7 +734,7 @@ function openRoom(){
 function joinURL(){return location.href.split(/[?#]/)[0]+'?pin='+H.pin}
 function enterLobby(){
  H.phase='lobby';H.qi=-1;
- H.players.forEach(p=>{p.score=0;p.streak=0;p.last=0});
+ H.players.forEach(p=>{p.score=0;p.streak=0;p.last=0;p.correct=0});prevH=new Map();
  $('#pinBig').textContent=H.pin.replace(/(\d{3})(\d{3})/,'$1 $2');
  $('#joinUrl').textContent=location.href.split(/[?#]/)[0];
  $('#lobbyTitle').textContent=`${H.setName} · ${H.qs.length}문제`;
@@ -649,7 +748,7 @@ function renderNames(){
  $('#pCount').textContent=connected().length;
  box.querySelectorAll('.nm').forEach(el=>{if(!H.players.has(el.dataset.n))el.remove()});
  ps.forEach(p=>{let el=[...box.querySelectorAll('.nm')].find(x=>x.dataset.n===p.name);
-  if(!el){el=document.createElement('div');el.className='nm';el.dataset.n=p.name;el.textContent=p.name;el.title='눌러서 내보내기';el.onclick=()=>kick(p.name);box.appendChild(el)}
+  if(!el){el=document.createElement('div');el.className='nm';el.dataset.n=p.name;el.innerHTML=avatar(p.name)+'<span></span>';el.lastChild.textContent=p.name;el.title='눌러서 내보내기';el.onclick=()=>kick(p.name);box.appendChild(el)}
   el.classList.toggle('off',!(p.conn&&p.conn.open))});
  $('#waitTxt').style.display=ps.length?'none':'';
 }
@@ -667,7 +766,7 @@ function hostData(conn,d){
   if(!name){conn.send({t:'err',m:'이름을 입력하세요.'});return}
   let p=H.players.get(name);
   if(p&&p.conn&&p.conn.open&&p.conn!==conn&&p.conn.peer!==conn.peer&&!d.re){conn.send({t:'err',m:'이미 사용 중인 이름입니다. 다른 이름을 써 주세요.'});return}
-  if(!p){p={name,score:0,streak:0,last:0,choice:null};H.players.set(name,p);if(H.phase==='lobby')tone(660,.12,'square',.05)}
+  if(!p){p={name,score:0,streak:0,last:0,correct:0,choice:null};H.players.set(name,p);if(H.phase==='lobby')tone(660,.12,'square',.05)}
   p.conn=conn;conn._name=name;
   send(p,{t:'welcome',name,score:p.score,total:H.qs.length});
   if(H.phase==='question'&&p.choice==null)send(p,qMsg());
@@ -722,7 +821,7 @@ function endQuestion(){
  H.players.forEach(p=>{
   if(p.choice!=null)cnt[p.choice]++;
   const ok=p.choice===q.c;
-  if(ok){p.streak++;const base=Math.round(1000*(1-Math.min(p.time,H.T)/H.T/2));p.last=base+Math.min(p.streak-1,5)*100;p.score+=p.last}
+  if(ok){p.streak++;p.correct=(p.correct||0)+1;const base=Math.round(1000*(1-Math.min(p.time,H.T)/H.T/2));p.last=base+Math.min(p.streak-1,5)*100;p.score+=p.last}
   else{p.streak=0;p.last=0}
  });
  const rk=ranks();
@@ -738,41 +837,62 @@ function endQuestion(){
 }
 $('#nextBtn').onclick=()=>{if(H.phase!=='reveal')return;if(H.qi+1>=H.qs.length)podium();else scoreboard()};
 
-let prevPos=new Map();
+let prevH=new Map();
+const barH=(p,done)=>12+76*Math.min(1,(p.correct||0)/Math.max(1,done));
+function renderStage(final){
+ const rk=ranks(),top=rk.slice(0,4),done=final?H.qs.length:H.qi+1,st=$('#stage');
+ if(!top.length){st.innerHTML='<p class="muted" style="align-self:center;font-size:22px">참가자가 없습니다</p>';return 0}
+ st.innerHTML=top.map((p,i)=>`<div class="scol r${i+1}"><div class="sbar" data-h="${barH(p,done)}"><div class="ava">${i===0?CROWN:''}${avatar(p.name)}</div><span class="rk">${i+1}</span><span class="nm"></span><small>${p.correct||0}문제 정답<br>${p.score.toLocaleString()}점${!final&&p.last?`<br><span class="gain">+${p.last.toLocaleString()}</span>`:''}</small></div></div>`).join('');
+ st.querySelectorAll('.scol').forEach((c,i)=>{c.querySelector('.nm').textContent=top[i].name;c.querySelector('.sbar').style.height=(prevH.get(top[i].name)||0)+'%'});
+ const dur=final?2800:1500;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>st.querySelectorAll('.sbar').forEach(b=>{b.style.transitionDuration=dur+'ms';b.style.height=b.dataset.h+'%'})));
+ prevH=new Map(rk.map(p=>[p.name,barH(p,done)]));
+ setTimeout(()=>{st.querySelectorAll('.ava').forEach((a,i)=>a.classList.add(i===0?'go':'hop'))},dur);
+ return dur;
+}
 function scoreboard(){
- H.phase='board';const top=ranks().slice(0,5);
- const list=$('#bList');
- list.innerHTML=top.map((p,i)=>`<div class="brow" data-n="${esc(p.name)}"><span class="rk">${i+1}</span><span class="nm"></span>${p.last?`<span class="gain">+${p.last}</span>`:''}<span class="sc">${p.score.toLocaleString()}</span></div>`).join('')||'<p class="muted" style="text-align:center">참가자가 없습니다</p>';
- list.querySelectorAll('.brow').forEach((r,i)=>{r.querySelector('.nm').textContent=top[i].name;
-  const old=prevPos.get(top[i].name);const h=r.offsetHeight+12;const from=old==null?5:old;
-  if(from!==i){r.style.transition='none';r.style.transform=`translateY(${(from-i)*h}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{r.style.transition='';r.style.transform=''}))}
- });
- prevPos=new Map(ranks().map((p,i)=>[p.name,i]));
- $('#boardNext').textContent=H.qi+2>=H.qs.length?'마지막 문제':'다음 문제';
- show('board');tone(523,.15);tone(784,.25,'triangle',.1,.12);
+ H.phase='board';
+ $('#bTitle').textContent=`순위 · ${H.qi+1} / ${H.qs.length}`;
+ $('#boardNext').hidden=false;$('#boardNext').textContent=H.qi+2>=H.qs.length?'마지막 문제':'다음 문제';
+ $('#fullRank').hidden=true;$('#againBtn').hidden=true;$('#bList').hidden=true;$('#stage').hidden=false;$('#floor').hidden=false;
+ show('board');renderStage(false);
+ [392,494,587,784].forEach((f,i)=>tone(f,.18,'triangle',.07,i*.3));
 }
 $('#boardNext').onclick=()=>{if(H.phase==='board')nextQuestion()};
 
 function podium(){
  H.phase='end';clearInterval(H.tick);const rk=ranks();
- rk.forEach((p,i)=>send(p,{t:'end',rank:rankOf(p),of:rk.length,score:p.score}));
- const order=[[1,'p2'],[0,'p1'],[2,'p3']];
- $('#pod').innerHTML=order.map(([i,c],k)=>{const p=rk[i];const delay=[1.2,2.2,.4][k];
-  return `<div class="pcol ${c}"><div class="pname" style="animation-delay:${delay+.8}s">${p?esc(p.name):''}</div><div class="pblock" style="animation-delay:${delay}s">${p?i+1:''}<small>${p?p.score.toLocaleString()+'점':''}</small></div></div>`}).join('');
- show('podium');setTimeout(fanfare,2200);setTimeout(confetti,2400);prevPos=new Map();
+ rk.forEach(p=>send(p,{t:'end',rank:rankOf(p),of:rk.length,score:p.score,correct:p.correct||0,total:H.qs.length}));
+ $('#bTitle').textContent='최종 결과';$('#boardNext').hidden=true;$('#fullRank').hidden=false;$('#fullRank').textContent='전체 순위';$('#againBtn').hidden=false;
+ $('#bList').hidden=true;$('#stage').hidden=false;$('#floor').hidden=false;
+ show('board');const dur=renderStage(true);
+ drumroll(dur);setTimeout(()=>{fanfare();confetti(true)},dur);
 }
-$('#fullRank').onclick=()=>{const rk=ranks();const b=$('#bList');b.innerHTML=rk.map((p,i)=>`<div class="brow"><span class="rk">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="sc">${p.score.toLocaleString()}</span></div>`).join('');$('#boardNext').textContent='처음으로';H.phase='final';show('board')};
-$('#boardNext').addEventListener('click',()=>{if(H.phase==='final'){renderSetList();show('setup')}});
+$('#fullRank').onclick=()=>{
+ const open=$('#bList').hidden;
+ if(open){const rk=ranks();$('#bList').innerHTML=rk.map((p,i)=>`<div class="brow">${avatar(p.name)}<span class="rk">${rankOf(p)}</span><span class="nm"></span><small>${p.correct||0}문제</small><span class="sc">${p.score.toLocaleString()}</span></div>`).join('');$('#bList').querySelectorAll('.nm').forEach((n,i)=>n.textContent=rk[i].name)}
+ $('#bList').hidden=!open;$('#stage').hidden=open;$('#floor').hidden=open;$('#fullRank').textContent=open?'시상대 보기':'전체 순위';
+};
 $('#againBtn').onclick=()=>{renderSetList();show('setup')};
 
-function confetti(){
+function drumroll(ms){const t0=performance.now();const iv=setInterval(()=>{const k=(performance.now()-t0)/ms;tone(70+Math.random()*30,.05,'square',.035+.03*k);if(k>=1)clearInterval(iv)},55)}
+function confetti(big){
  const cv=$('#confetti'),ctx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const cols=['#e21b3c','#1368ce','#d89e00','#26890c','#f2b632','#fff'];
- const ps=Array.from({length:220},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*8,c:cols[Math.random()*cols.length|0]}));
- const t0=performance.now();
- (function f(t){ctx.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);ctx.restore()});
-  if(t-t0<7000)requestAnimationFrame(f);else ctx.clearRect(0,0,cv.width,cv.height)})(t0);
+ const W=cv.width,HH=cv.height,cols=['#e21b3c','#1368ce','#f2b632','#26890c','#ffd43b','#ffffff','#ff8fc8','#c0c0c0'],gold=['#ffd700','#fff3a0','#f2b632','#ffffff'];
+ const ps=[];const add=(x,y,vx,vy,type,c)=>ps.push({x,y,vx,vy,type,c:c||cols[Math.random()*cols.length|0],r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:5+Math.random()*8,tw:Math.random()*6.28,ph:Math.random()*6.28});
+ for(let i=0;i<(big?240:150);i++){const t=Math.random();add(Math.random()*W,-20-Math.random()*HH*.9,(Math.random()-.5)*2,1.5+Math.random()*3,t<.35?'star':t<.55?'streamer':'rect',t<.35?gold[Math.random()*4|0]:null)}
+ const burst=side=>{for(let i=0;i<110;i++){const t=Math.random();add(side<0?-10:W+10,HH*.9,(side<0?1:-1)*(3+Math.random()*10),-(10+Math.random()*12),t<.45?'star':t<.6?'streamer':'rect',t<.45?gold[Math.random()*4|0]:null)}};
+ if(big){burst(-1);burst(1);setTimeout(()=>{burst(-1);burst(1)},1300);setTimeout(()=>{burst(-1);burst(1)},2800);setTimeout(()=>{burst(-1);burst(1)},4500)}
+ const t0=performance.now(),LIFE=big?11000:7000;
+ (function f(t){ctx.clearRect(0,0,cv.width,cv.height);
+  for(const p of ps){p.vy=Math.min(p.vy+.2,3.6);p.vx*=.985;p.x+=p.vx+Math.sin((t/400)+p.ph)*.6;p.y+=p.vy;p.r+=p.vr;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+   if(p.type==='star'){ctx.globalAlpha=.45+.55*Math.abs(Math.sin(t/120+p.tw));ctx.fillStyle=p.c;const s=p.w*.9;ctx.beginPath();ctx.moveTo(0,-s);ctx.quadraticCurveTo(0,0,s,0);ctx.quadraticCurveTo(0,0,0,s);ctx.quadraticCurveTo(0,0,-s,0);ctx.quadraticCurveTo(0,0,0,-s);ctx.fill()}
+   else if(p.type==='streamer'){ctx.strokeStyle=p.c;ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<5;k++){ctx.lineTo(Math.sin(t/150+k+p.ph)*5,k*7)}ctx.stroke()}
+   else{ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2)}
+   ctx.restore()}
+  if(t-t0<LIFE)requestAnimationFrame(f);else ctx.clearRect(0,0,cv.width,cv.height)})(t0);
 }
 
 /* ---------------- 문제 편집 ---------------- */
@@ -831,8 +951,8 @@ function pData(d){
  if(!d||typeof d!=='object')return;
  if(d.t==='err'){failJoin(d.m);try{P.conn.close()}catch(e){}return}
  if(d.t==='welcome'){P.joined=true;P.score=d.score;$('#joinBtn').disabled=false;$('#pName').textContent=d.name;$('#pScore').textContent=P.score.toLocaleString()+'점';$('#pInfo').textContent='';$('#pRank').textContent='';show('pGame');keepAwake();
-  pView(`<div class="res"><div class="big pop">입장 완료!</div><div style="font-size:20px;font-weight:700">화면에서 내 이름을 확인하세요</div><div class="muted">곧 시작합니다</div></div>`);return}
- if(d.t==='lobby'){pView(`<div class="res"><div class="big pop">입장 완료!</div><div class="muted">곧 시작합니다</div></div>`);return}
+  pView(`<div class="res"><div class="pav pop">${avatar(d.name)}</div><div class="big">입장 완료!</div><div style="font-size:20px;font-weight:700">화면에서 내 캐릭터와 이름을 확인하세요</div><div class="muted">곧 시작합니다</div></div>`);return}
+ if(d.t==='lobby'){pView(`<div class="res"><div class="pav pop">${avatar(P.name)}</div><div class="big">입장 완료!</div><div class="muted">곧 시작합니다</div></div>`);return}
  if(d.t==='kicked'){P.joined=false;show('pJoin');failJoin('인도자가 내보냈습니다.');return}
  if(d.t==='ready'){$('#pInfo').textContent=`${d.n} / ${d.total}`;pView(`<div class="res"><div class="muted" style="font-weight:700">문제 ${d.n}</div><div class="big pop">준비!</div><div class="spin"></div></div>`);return}
  if(d.t==='q'){$('#pInfo').textContent=`${d.n} / ${d.total}`;
@@ -851,7 +971,7 @@ function pData(d){
   return}
  if(d.t==='end'){$('#pRank').textContent=`${d.rank}등 / ${d.of}명`;$('#pScore').textContent=d.score.toLocaleString()+'점';
   const medal=d.rank===1?'🥇':d.rank===2?'🥈':d.rank===3?'🥉':'';
-  pView(`<div class="res"><div style="font-size:72px" class="pop">${medal||'🙌'}</div><div class="big">${d.rank}등</div><div class="pts">${d.score.toLocaleString()}점</div><div class="muted">수고하셨습니다!</div></div>`);return}
+  pView(`<div class="res"><div class="pav pop${d.rank===1?' win':''}">${avatar(P.name)}</div><div style="font-size:48px">${medal||'🙌'}</div><div class="big">${d.rank}등</div><div class="pts">${d.score.toLocaleString()}점</div><div style="font-weight:700">${d.total||''}문제 중 ${d.correct||0}문제 정답</div><div class="muted">수고하셨습니다!</div></div>`);return}
 }
 }
 </script>
