@@ -236,17 +236,20 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
 .bhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px clamp(16px,3vw,32px);position:relative;z-index:6}
 .bhead h1{font-size:clamp(28px,4vw,52px);background:#fff;color:#1b2433;padding:6px 26px;border-radius:12px}
 .stage{flex:none;height:calc(100vh - 128px);height:calc(100dvh - 128px);display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,44px);padding:0 16px;min-height:0}
-.scol{width:clamp(96px,19vw,230px);height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:clamp(110px,15vw,180px)}
+.scol{width:clamp(120px,22vw,300px);height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:clamp(100px,13vw,170px)}
 .sbar{position:relative;width:100%;height:0;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;padding:12px 6px 0;color:#fff;box-shadow:inset 0 -10px 0 rgba(0,0,0,.15),inset 0 6px 0 rgba(255,255,255,.25);transition:height 1.4s cubic-bezier(.2,.9,.3,1)}
-.sbar .rk{font-family:"Black Han Sans";font-size:clamp(30px,4.4vw,60px);line-height:1}
-.sbar .nm{font-weight:900;font-size:clamp(15px,1.9vw,24px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-.sbar small{font-weight:700;font-size:clamp(12px,1.3vw,16px);text-align:center;line-height:1.35;opacity:.95}
-.sbar .gain{display:inline-block;background:rgba(0,0,0,.25);border-radius:6px;padding:0 6px;margin-top:2px}
+.sbar .rk{position:absolute;top:-18px;left:-14px;width:clamp(40px,4.4vw,60px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-family:"Black Han Sans";font-size:clamp(22px,2.8vw,38px);background:#1b2433;color:#fff;border:4px solid #fff;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.sbar .nm{font-weight:900;font-size:clamp(24px,3.2vw,46px);line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.sbar .cc{font-weight:900;font-size:clamp(17px,2.1vw,30px);margin-top:4px;line-height:1.15}
+.sbar .sc{font-family:"Black Han Sans";font-size:clamp(24px,3vw,44px);line-height:1.1;margin-top:2px}
+.r1 .nm{font-size:clamp(30px,4vw,58px)}.r1 .cc{font-size:clamp(20px,2.5vw,36px)}.r1 .sc{font-size:clamp(30px,3.8vw,56px)}
+.r1 .sbar{box-shadow:0 0 0 4px #fff,0 0 34px 8px rgba(255,215,0,.75),inset 0 -10px 0 rgba(0,0,0,.15)}
+.sbar .gain{display:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:8px;padding:2px 10px;margin-top:6px;font-weight:900;font-size:clamp(16px,1.9vw,26px)}
 .r1 .sbar{background:linear-gradient(#f9d35c,#c98f0f);color:#3b2a03}
 .r2 .sbar{background:linear-gradient(#e6ecf3,#98a6b8);color:#1b2433}
 .r3 .sbar{background:linear-gradient(#eaa974,#a8612b);color:#2b1404}
 .r4 .sbar{background:linear-gradient(#5aa2f0,#1d5fae)}
-.ava{position:absolute;bottom:100%;left:50%;width:clamp(78px,11vw,140px);transform:translateX(-50%);margin-bottom:-4px;z-index:2}
+.ava{position:absolute;bottom:100%;left:50%;width:clamp(78px,10vw,130px);transform:translateX(-50%);margin-bottom:-4px;z-index:2}
 .ava svg{display:block;width:100%;height:auto;overflow:visible}
 .crown{position:absolute;left:50%;top:-34%;width:56%;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
 .ava.go .avsvg{animation:dance .42s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:view-box}
@@ -838,11 +841,11 @@ function endQuestion(){
 $('#nextBtn').onclick=()=>{if(H.phase!=='reveal')return;if(H.qi+1>=H.qs.length)podium();else scoreboard()};
 
 let prevH=new Map();
-const barH=(p,done)=>12+76*Math.min(1,(p.correct||0)/Math.max(1,done));
+const barH=(p,done)=>36+56*Math.min(1,(p.correct||0)/Math.max(1,done));
 function renderStage(final){
  const rk=ranks(),top=rk.slice(0,4),done=final?H.qs.length:H.qi+1,st=$('#stage');
  if(!top.length){st.innerHTML='<p class="muted" style="align-self:center;font-size:22px">참가자가 없습니다</p>';return 0}
- st.innerHTML=top.map((p,i)=>`<div class="scol r${i+1}"><div class="sbar" data-h="${barH(p,done)}"><div class="ava">${i===0?CROWN:''}${avatar(p.name)}</div><span class="rk">${i+1}</span><span class="nm"></span><small>${p.correct||0}문제 정답<br>${p.score.toLocaleString()}점${!final&&p.last?`<br><span class="gain">+${p.last.toLocaleString()}</span>`:''}</small></div></div>`).join('');
+ st.innerHTML=top.map((p,i)=>`<div class="scol r${i+1}"><div class="sbar" data-h="${barH(p,done)}"><div class="ava">${i===0?CROWN:''}${avatar(p.name)}</div><span class="rk">${i+1}</span><span class="nm"></span><span class="cc">${p.correct||0}문제 정답</span><span class="sc">${p.score.toLocaleString()}점</span>${!final&&p.last?`<span class="gain">+${p.last.toLocaleString()}</span>`:''}</div></div>`).join('');
  st.querySelectorAll('.scol').forEach((c,i)=>{c.querySelector('.nm').textContent=top[i].name;c.querySelector('.sbar').style.height=(prevH.get(top[i].name)||0)+'%'});
  const dur=final?2800:1500;
  requestAnimationFrame(()=>requestAnimationFrame(()=>st.querySelectorAll('.sbar').forEach(b=>{b.style.transitionDuration=dur+'ms';b.style.height=b.dataset.h+'%'})));
