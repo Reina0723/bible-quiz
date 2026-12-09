@@ -894,7 +894,7 @@ function riseSweep(d,hi){if(!soundOn)return;try{AC=AC||new(window.AudioContext||
 function renderStage(final){
  const rk=ranks(),top=rk.slice(0,4),done=final?H.qs.length:H.qi+1,st=$('#stage');
  if(!top.length){st.innerHTML='<p class="muted" style="align-self:center;font-size:22px">참가자가 없습니다</p>';return 0}
- st.innerHTML=top.map((p,i)=>`<div class="scol r${i+1}"><div class="sbar pre" data-h="${barH(p,done)}"><div class="ava">${i===0?CROWN:''}${avatar(p.name)}</div><span class="rk">${i+1}</span><span class="nm"></span><span class="cc">${p.correct||0}문제 정답</span><span class="sc">${p.score.toLocaleString()}점</span>${!final&&p.last?`<span class="gain">+${p.last.toLocaleString()}</span>`:''}</div></div>`).join('');
+ st.innerHTML=top.map((p,i)=>`<div class="scol r${i+1}"><div class="sbar pre" data-h="${barH(p,done)}"><div class="ava">${i===0?CROWN:''}${avatar(p.name)}</div><span class="rk">${i+1}</span><span class="nm"></span><span class="cc">${p.correct||0} correct</span><span class="sc">${p.score.toLocaleString()}점</span>${!final&&p.last?`<span class="gain">+${p.last.toLocaleString()}</span>`:''}</div></div>`).join('');
  const bars=[...st.querySelectorAll('.sbar')];
  bars.forEach((b,i)=>{b.parentNode.querySelector('.nm').textContent=top[i].name;b.style.transitionDuration='0ms';b.style.height='0%'});
  prevH=new Map(rk.map(p=>[p.name,barH(p,done)]));
@@ -927,7 +927,7 @@ function podium(){
 }
 $('#fullRank').onclick=()=>{
  const open=$('#bList').hidden;
- if(open){const rk=ranks();$('#bList').innerHTML=rk.map((p,i)=>`<div class="brow">${avatar(p.name)}<span class="rk">${rankOf(p)}</span><span class="nm"></span><small>${p.correct||0}문제</small><span class="sc">${p.score.toLocaleString()}</span></div>`).join('');$('#bList').querySelectorAll('.nm').forEach((n,i)=>n.textContent=rk[i].name)}
+ if(open){const rk=ranks();$('#bList').innerHTML=rk.map((p,i)=>`<div class="brow">${avatar(p.name)}<span class="rk">${rankOf(p)}</span><span class="nm"></span><small>${p.correct||0} correct</small><span class="sc">${p.score.toLocaleString()}</span></div>`).join('');$('#bList').querySelectorAll('.nm').forEach((n,i)=>n.textContent=rk[i].name)}
  $('#bList').hidden=!open;$('#stage').hidden=open;$('#floor').hidden=open;$('#fullRank').textContent=open?'시상대 보기':'전체 순위';
 };
 $('#againBtn').onclick=()=>{renderSetList();show('setup')};
@@ -1028,7 +1028,7 @@ function pData(d){
   return}
  if(d.t==='end'){$('#pRank').textContent=`${d.rank}등 / ${d.of}명`;$('#pScore').textContent=d.score.toLocaleString()+'점';
   const medal=d.rank===1?'🥇':d.rank===2?'🥈':d.rank===3?'🥉':'';
-  pView(`<div class="res"><div class="pav pop${d.rank===1?' win':''}">${avatar(P.name)}</div><div style="font-size:48px">${medal||'🙌'}</div><div class="big">${d.rank}등</div><div class="pts">${d.score.toLocaleString()}점</div><div style="font-weight:700">${d.total||''}문제 중 ${d.correct||0}문제 정답</div><div class="muted">수고하셨습니다!</div></div>`);return}
+  pView(`<div class="res"><div class="pav pop${d.rank===1?' win':''}">${avatar(P.name)}</div><div style="font-size:48px">${medal||'🙌'}</div><div class="big">${d.rank}등</div><div class="pts">${d.score.toLocaleString()}점</div><div style="font-weight:700">${d.correct||0} / ${d.total||''} correct</div><div class="muted">수고하셨습니다!</div></div>`);return}
 }
 }
 </script>
