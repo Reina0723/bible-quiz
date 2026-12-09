@@ -13,6 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://reina0723.github.io/bible-quiz/">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if(/[?&]leader=1/.test(location.search))localStorage.setItem('bq-hostok','1');if(localStorage.getItem('bq-hostok'))document.querySelector('link[rel=manifest]').href='leader.webmanifest'}catch(e){}</script>
 <meta name="theme-color" content="#0c1426">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -70,6 +71,9 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
 .homeacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .homeacts button{min-height:48px;font-size:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff}
 body.standalone #instBtn{display:none}
+@media (pointer:fine){#instBtn{display:none}}
+#leadBtn{display:none}
+body.showlead #leadBtn{display:inline-flex;align-items:center}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(10,16,32,.92);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:60;max-width:90vw;text-align:center}
 .steps{margin:0 0 16px;padding-left:22px;font-size:17px;line-height:1.7;color:#1b2433}
 @media (max-width:760px) and (pointer:coarse){body:not(.hostok) #goHost{display:none}}
@@ -84,7 +88,7 @@ body.guest:not(.hostok) #goHost{display:none}
    <button class="pri" id="goJoin">참가하기 (휴대폰)</button>
    <button id="goHost">퀴즈 진행하기 (인도자)</button>
   </div>
-  <div class="homeacts"><button id="instBtn">📲 홈 화면에 앱 추가</button><button id="shareBtn">💬 카톡으로 공유</button></div>
+  <div class="homeacts"><button id="instBtn">📲 홈 화면에 앱 추가</button><button id="shareBtn">💬 카톡으로 공유</button><button id="leadBtn">👑 순장용 링크 보내기</button></div>
  </div>
 </section>
 
@@ -737,11 +741,13 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 window.toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)};
 function infoBox(title,steps){const d=document.createElement('div');d.className='modal';d.innerHTML='<div class="card"><p class="m"></p><ol class="steps"></ol><div class="row" style="justify-content:flex-end"><button class="pri yes">확인</button></div></div>';d.querySelector('.m').textContent=title;const ol=d.querySelector('ol');steps.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.appendChild(li)});document.body.appendChild(d);d.querySelector('.yes').onclick=()=>d.remove()}
 window.shareLink=async(url,text)=>{try{if(navigator.share){await navigator.share({title:'순모임 성경퀴즈',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('링크를 복사했습니다. 카톡에 붙여넣기 하세요.')}catch(e){infoBox('이 링크를 복사해서 카톡에 보내세요',[url])}};
+window.updLead=()=>document.body.classList.toggle('showlead',getComputedStyle($('#goHost')).display!=='none');updLead();
+$('#leadBtn').onclick=()=>shareLink(BASE+'?leader=1','[순장용] 성경퀴즈 진행 링크입니다. 이 링크로 열면 퀴즈 진행하기 버튼이 보입니다. 순원들에게는 앱의 "카톡으로 공유" 버튼으로 보내 주세요.');
 $('#shareBtn').onclick=()=>shareLink(BASE,'십자가의 교회 순모임 성경퀴즈에 참가하세요!');
 $('#invBtn').onclick=()=>shareLink(joinURL(),'성경퀴즈 방에 들어오세요! (PIN '+H.pin+')');
-$('#instBtn').onclick=async()=>{if(isKakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}if(isIOS)infoBox('아이폰 홈 화면에 앱 추가',['Safari 아래쪽의 공유 버튼(네모에 위쪽 화살표)을 누르세요','"홈 화면에 추가"를 누르세요','오른쪽 위 "추가"를 누르면 홈 화면에 성경퀴즈 앱이 생깁니다']);else infoBox('홈 화면에 앱 추가',['Chrome 오른쪽 위 점 세 개(⋮) 메뉴를 누르세요','"홈 화면에 추가" 또는 "앱 설치"를 누르세요','홈 화면에 생긴 성경퀴즈 아이콘을 누르면 앱처럼 열립니다'])};
+$('#instBtn').onclick=async()=>{if(isKakao){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}if(isIOS)infoBox('아이폰 홈 화면에 앱 추가',['화면 맨 아래 주소창 왼쪽의 ≡ 버튼을 누르세요 (공유 버튼이 보이면 그걸 눌러도 됩니다)','공유(Share)를 누르세요','목록을 내려서 홈 화면에 추가(Add to Home Screen)를 누르세요','오른쪽 위 추가(Add)를 누르면 끝입니다']);else infoBox('홈 화면에 앱 추가',['Chrome 오른쪽 위 점 세 개(⋮) 메뉴를 누르세요','"홈 화면에 추가" 또는 "앱 설치"를 누르세요','홈 화면에 생긴 성경퀴즈 아이콘을 누르면 앱처럼 열립니다'])};
 })();
-(()=>{let n=0,t=0;const lg=document.querySelector('#home .logo-w');if(lg)lg.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=3){document.body.classList.add('hostok');store.set('bq-hostok',1);toast('진행하기 버튼이 켜졌습니다');n=0}})})();
+(()=>{let n=0,t=0;const lg=document.querySelector('#home .logo-w');if(lg)lg.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=3){document.body.classList.add('hostok');store.set('bq-hostok',1);toast('진행하기 버튼이 켜졌습니다');window.updLead&&updLead();n=0}})})();
 $('#goHost').onclick=()=>{renderSetList();show('setup')};
 $('#goJoin').onclick=()=>{show('pJoin');$('#inPin').focus()};
 
