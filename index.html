@@ -54,6 +54,8 @@ input,select,textarea{font:inherit;font-size:16px;border-radius:10px;border:2px 
 .shapes svg,.sh svg{width:60%;height:60%;fill:#fff}
 .homebtns{display:grid;gap:14px;width:min(420px,100%)}
 .homebtns button{min-height:64px;font-size:20px}
+@media (max-width:760px) and (pointer:coarse){body:not(.hostok) #goHost{display:none}}
+body.guest:not(.hostok) #goHost{display:none}
 </style>
 <section id="home" class="scr center">
  <div class="wrap center" style="display:flex;flex-direction:column">
@@ -708,6 +710,7 @@ function renderSetList(){
  $('#setList').innerHTML=sets.map((s,i)=>{const n=parseQuiz(s.text).qs.length;return `<label><input type="radio" name="set" value="${i}" ${i===Math.min(sel,sets.length-1)?'checked':''}><span><b>${esc(s.name)}</b><span class="muted" style="color:#5b6b82">${n}문제</span></span></label>`}).join('')+
   (sets.length>1?`<label><input type="radio" name="set" value="all"><span><b>전체 문제집 합치기</b><span style="color:#5b6b82">${sets.reduce((a,s)=>a+parseQuiz(s.text).qs.length,0)}문제</span></span></label>`:'');
 }
+(()=>{let n=0,t=0;const lg=document.querySelector('#home .logo-w');if(lg)lg.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){document.body.classList.add('hostok');n=0}})})();
 $('#goHost').onclick=()=>{renderSetList();show('setup')};
 $('#goJoin').onclick=()=>{show('pJoin');$('#inPin').focus()};
 
@@ -925,7 +928,7 @@ const pBody=$('#pBody');
 function pView(html,cls=''){pBody.className=cls;pBody.style.cssText='flex:1;display:flex;flex-direction:column';pBody.innerHTML=html}
 function pWait(title,sub){pView(`<div class="res"><div class="spin"></div><div class="big" style="font-size:30px">${title}</div><div class="muted">${sub||''}</div></div>`)}
 const urlPin=new URLSearchParams(location.search).get('pin');
-if(urlPin){$('#inPin').value=urlPin.replace(/\D/g,'').slice(0,6);show('pJoin');setTimeout(()=>$('#inName').focus(),50)}else show('home');
+if(urlPin){document.body.classList.add('guest');$('#inPin').value=urlPin.replace(/\D/g,'').slice(0,6);show('pJoin');setTimeout(()=>$('#inName').focus(),50)}else show('home');
 try{const n=store.get('bq-name','');if(n)$('#inName').value=n}catch(e){}
 
 $('#joinBtn').onclick=pJoin;
